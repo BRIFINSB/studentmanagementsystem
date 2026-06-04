@@ -1,0 +1,285 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f4f6f9;
+    color: #333333;
+    overflow: hidden;
+}
+
+.dashboard-container {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* --- ENTERPRISE SIDEBAR CONTROL PANELS --- */
+.sidebar-panel {
+    width: 260px;
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow-y: auto; /* Options adhigama aana safe-ah internal scroll aagum */
+}
+
+.sidebar-header {
+    padding: 0 8px;
+    margin-bottom: 10px;
+}
+
+.sidebar-header h2 {
+    color: #1e3a8a;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.sidebar-header span {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.menu-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #94a3b8;
+    letter-spacing: 0.8px;
+    margin: 14px 0 6px 8px;
+    list-style: none;
+}
+
+.sidebar-menu {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.menu-item {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px; /* Fixed gap vector between vector icon and text */
+    transition: all 0.2s ease;
+}
+
+.menu-item i {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+.menu-item:hover {
+    background-color: #f1f5f9;
+    color: #1e3a8a;
+}
+
+.menu-item:hover i {
+    color: #1e3a8a;
+}
+
+.menu-item.active {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.menu-item.active i {
+    color: #ffffff;
+}
+
+/* --- CENTRAL VIEWPORT PANELS --- */
+.main-content {
+    flex: 1;
+    padding: 40px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.content-header h1 {
+    font-size: 26px;
+    color: #1e293b;
+    font-weight: 700;
+}
+
+/* --- COUNTER MONITOR GRID --- */
+.stats-counter-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    align-self: start;
+    min-width: 280px;
+}
+
+.counter-icon {
+    font-size: 32px;
+    background-color: #eff6ff;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.counter-label {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.counter-info h2 {
+    font-size: 28px;
+    color: #1e293b;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+/* --- FORM LOGIC PANEL --- */
+.form-container-panel {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.form-container-panel h3 {
+    font-size: 16px;
+    color: #1e293b;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.form-row-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.student-fluent-form input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.student-fluent-form input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 233, 0.1);
+}
+
+.action-submit-btn {
+    background-color: #2563eb;
+    color: #ffffff;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.action-submit-btn:hover {
+    background-color: #1d4ed8;
+}
+
+/* --- REGISTRY ARCHITECTURE DATA TABLE --- */
+.table-container-section {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.table-container-section h3 {
+    font-size: 16px;
+    color: #1e293b;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.table-scroll-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.enterprise-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.enterprise-data-table th {
+    background-color: #f8fafc;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 20px;
+    border-bottom: 2px solid #e2e8f0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.enterprise-data-table td {
+    padding: 16px 20px;
+    font-size: 14px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+    white-space: nowrap !important; /* CRITICAL LINE ALIGNMENT VALUE */
+}
+
+.enterprise-data-table tbody tr:hover td {
+    background-color: #f8fafc;
+}
+
+.delete-record-btn {
+    background-color: #fef2f2;
+    color: #ef4444;
+    border: 1px solid #fee2e2;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.delete-record-btn:hover {
+    background-color: #ef4444;
+    color: #ffffff;
+ 
+    body{
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.6s ease forwards;
+}
+

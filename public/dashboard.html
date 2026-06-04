@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Management Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap');
+
+  :root {
+    --sidebar-bg: #1a3a5c;
+    --sidebar-active: #2e86de;
+    --main-bg: #f0f4f8;
+    --card-bg: #ffffff;
+    --accent: #2e86de;
+    --text-dark: #1a2b3c;
+    --text-muted: #6b7c8d;
+    --success: #27ae60;
+    --danger: #e74c3c;
+    --border: #dce3ea;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--main-bg);
+    display: flex;
+    min-height: 100vh;
+    color: var(--text-dark);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    background: var(--sidebar-bg);
+    color: #fff;
+    padding: 24px 0;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  .sidebar-brand {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-brand h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .sidebar-brand p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    padding: 16px 20px 8px;
+  }
+
+  .sidebar-link {
+    display: block;
+    padding: 10px 20px;
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .sidebar-link:hover, .sidebar-link.active {
+    background: rgba(46,134,222,0.25);
+    color: #fff;
+    border-left-color: var(--accent);
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 220px;
+    padding: 36px 40px;
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  h1.page-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* STAT CARD */
+  .stat-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 24px 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 32px;
+    min-width: 280px;
+  }
+
+  .stat-icon {
+    font-size: 36px;
+    width: 56px;
+    height: 56px;
+    background: #e8f1fd;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stat-info p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-info h2 {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ADD STUDENT FORM */
+  .form-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 32px;
+  }
+
+  .form-card h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--text-dark);
+  }
+
+  .form-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .form-row input, .form-row select {
+    flex: 1;
+    min-width: 160px;
+    padding: 11px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: #f8fafc;
+    color: var(--text-dark);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-row input:focus, .form-row select:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  .btn-add {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-add:hover { background: #1a72c4; }
+  .btn-add:active { transform: scale(0.97); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--success);
+    color: #fff;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    z-index: 9999;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast.error { background: var(--danger); }
+
+  /* TABLE */
+  .table-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .table-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .search-input {
+    padding: 9px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    width: 220px;
+    background: #f8fafc;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #f0f4f8;
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: #f7fafd; }
+
+  tbody td {
+    padding: 12px 14px;
+    color: var(--text-dark);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-green { background: #dcfce7; color: #15803d; }
+
+  .btn-delete {
+    background: #fee2e2;
+    color: var(--danger);
+    border: none;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-delete:hover { background: #fecaca; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state div { font-size: 40px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ATTENDANCE / CGPA pages */
+  .info-box {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .info-box .icon { font-size: 48px; margin-bottom: 14px; }
+  .info-box p { font-size: 15px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h2>Portal</h2>
+    <p>Workspace</p>
+  </div>
+
+  <div class="sidebar-section-label">Registry</div>
+  <a class="sidebar-link active" onclick="showPage('students')">👩‍🎓 Students Directory</a>
+  <a class="sidebar-link" onclick="showPage('attendance')">📋 Student Attendance</a>
+  <a class="sidebar-link" onclick="showPage('cgpa')">📊 Student CGPA</a>
+
+  <div class="sidebar-section-label">Applications Panel</div>
+  <a class="sidebar-link" onclick="showPage('leave')">📝 Student Leave App</a>
+  <a class="sidebar-link" onclick="showPage('staffleave')">🏢 Staff Leave App</a>
+  <a class="sidebar-link" onclick="showPage('outpass')">🚪 Outpass Application</a>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- STUDENTS DIRECTORY PAGE -->
+  <div class="page active" id="page-students">
+    <h1 class="page-title">Student Management System 👋</h1>
+
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-info">
+        <p>Total Registered Students</p>
+        <h2 id="student-count">0</h2>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>Add New Student Registry</h3>
+      <div class="form-row">
+        <input type="text" id="input-name" placeholder="Student Name" />
+        <input type="text" id="input-dept" placeholder="Department (e.g. CAS)" />
+        <input type="text" id="input-course" placeholder="Course (e.g. CASCS)" />
+        <input type="text" id="input-year" placeholder="Year (e.g. ACSCSDV)" />
+      </div>
+      <button class="btn-add" onclick="addStudent()">➕ Add Student Entry</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Registered Students</h3>
+        <input class="search-input" type="text" id="search-input" placeholder="🔍 Search students..." oninput="renderTable()" />
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Course</th>
+            <th>Year</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="student-table-body">
+          <!-- Rows rendered here -->
+        </tbody>
+      </table>
+      <div id="empty-state" class="empty-state" style="display:none;">
+        <div>🎓</div>
+        <p>No students registered yet. Add one above!</p>
+      </div>
+    </div>
+  </div>
+
+  
+<!-- ATTENDANCE PAGE -->
+<div class="page" id="page-attendance">
+    <h1 class="page-title">Student Attendance 📋</h1>
+
+    <div class="attendance-container">
+
+        <!-- Attendance List -->
+        <div class="attendance-list-section">
+            <h2>Attendance Records</h2>
+            <div id="attendance-list"></div>
+        </div>
+
+        <!-- Right Side Add Attendance Box -->
+        <div class="attendance-card">
+            <h2>Add Attendance</h2>
+
+            <input type="text"
+                   id="studentName"
+                   placeholder="Enter Student Name">
+
+            <button onclick="addAttendance()">
+                ➕ Add Attendance
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<style>
+.page-title{
+    margin-bottom:20px;
+}
+
+.attendance-container{
+    display:flex;
+    gap:25px;
+    align-items:flex-start;
+}
+
+.attendance-list-section{
+    flex:1;
+    background:#fff;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+.attendance-card{
+    width:320px;
+    background:#fff;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+.attendance-card h2{
+    margin-bottom:15px;
+}
+
+.attendance-card input{
+    width:100%;
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    margin-bottom:15px;
+    box-sizing:border-box;
+}
+
+.attendance-card button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.attendance-card button:hover{
+    background:#1d4ed8;
+}
+
+.attendance-item{
+    padding:12px;
+    margin-bottom:10px;
+    background:#f8fafc;
+    border-left:4px solid #22c55e;
+    border-radius:8px;
+}
+</style>
+
+
+<script>
+function addAttendance() {
+
+    const studentName =
+        document.getElementById("studentName").value.trim();
+
+    if (!studentName) {
+        showToast("⚠️ Enter student name", true);
+        return;
+    }
+
+    const table =
+        document.querySelector("#attendance-list table tbody");
+
+    if (!table) {
+        showToast("⚠️ Attendance table not found", true);
+        return;
+    }
+
+    const rowCount = table.rows.length + 1;
+
+    table.insertAdjacentHTML(
+        "beforeend",
+        `
+        <tr>
+            <td>${rowCount}</td>
+            <td><strong>${studentName}</strong></td>
+            <td><span class="badge badge-green">Manual</span></td>
+            <td>0</td>
+            <td>0</td>
+            <td>100%</td>
+        </tr>
+        `
+    );
+
+    document.getElementById("studentName").value = "";
+
+    showToast("✅ Attendance Added");
+}
+</script>
+
+</script>
+
+
+</script>
+  <!-- CGPA PAGE -->
+  <div class="page" id="page-cgpa">
+    <h1 class="page-title">Student CGPA 📊</h1>
+    <div id="cgpa-list"></div>
+  </div>
+
+  <!-- LEAVE PAGE -->
+  <div class="page" id="page-leave">
+    <h1 class="page-title">Student Leave Application 📝</h1>
+    <div class="info-box"><div class="icon">📝</div><p>Student leave application module coming soon.</p></div>
+  </div>
+
+  <!-- STAFF LEAVE PAGE -->
+  <div class="page" id="page-staffleave">
+    <h1 class="page-title">Staff Leave Application 🏢</h1>
+    <div class="info-box"><div class="icon">🏢</div><p>Staff leave application module coming soon.</p></div>
+  </div>
+
+  <!-- OUTPASS PAGE -->
+  <div class="page" id="page-outpass">
+    <h1 class="page-title">Outpass Application 🚪</h1>
+    <div class="info-box"><div class="icon">🚪</div><p>Outpass application module coming soon.</p></div>
+  </div>
+
+</main>
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── DATA STORE ──────────────────────────────────────────────
+  let students = JSON.parse(localStorage.getItem('sms_students') || '[]');
+
+  function saveStudents() {
+    localStorage.setItem('sms_students', JSON.stringify(students));
+  }
+
+  // ─── ADD STUDENT ─────────────────────────────────────────────
+  function addStudent() {
+    const name   = document.getElementById('input-name').value.trim();
+    const dept   = document.getElementById('input-dept').value.trim();
+    const course = document.getElementById('input-course').value.trim();
+    const year   = document.getElementById('input-year').value.trim();
+
+    // Validation
+    if (!name || !dept || !course || !year) {
+      showToast('⚠️ Please fill in all fields!', true);
+      return;
+    }
+
+    const student = {
+      id: Date.now(),
+      name, dept, course, year
+    };
+
+    students.push(student);
+    saveStudents();
+
+    // Clear inputs
+    document.getElementById('input-name').value = '';
+    document.getElementById('input-dept').value = '';
+    document.getElementById('input-course').value = '';
+    document.getElementById('input-year').value = '';
+
+    renderTable();
+    updateAttendancePage();
+    updateCGPAPage();
+    showToast('✅ Student added successfully!');
+  }
+
+  // ─── RENDER TABLE ─────────────────────────────────────────────
+  function renderTable() {
+    const query = document.getElementById('search-input').value.toLowerCase();
+    const tbody = document.getElementById('student-table-body');
+    const empty = document.getElementById('empty-state');
+    const countEl = document.getElementById('student-count');
+
+    countEl.textContent = students.length;
+
+    const filtered = students.filter(s =>
+      s.name.toLowerCase().includes(query) ||
+      s.dept.toLowerCase().includes(query) ||
+      s.course.toLowerCase().includes(query) ||
+      s.year.toLowerCase().includes(query)
+    );
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+    tbody.innerHTML = filtered.map((s, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${escapeHtml(s.name)}</strong></td>
+        <td><span class="badge badge-blue">${escapeHtml(s.dept)}</span></td>
+        <td><span class="badge badge-green">${escapeHtml(s.course)}</span></td>
+        <td>${escapeHtml(s.year)}</td>
+        <td><button class="btn-delete" onclick="deleteStudent(${s.id})">🗑️ Delete</button></td>
+      </tr>
+    `).join('');
+  }
+
+  // ─── DELETE STUDENT ───────────────────────────────────────────
+  function deleteStudent(id) {
+    if (!confirm('Delete this student?')) return;
+    students = students.filter(s => s.id !== id);
+    saveStudents();
+    renderTable();
+    updateAttendancePage();
+    updateCGPAPage();
+    showToast('🗑️ Student removed.');
+  }
+
+  // ─── ATTENDANCE PAGE ──────────────────────────────────────────
+  function updateAttendancePage() {
+    const container = document.getElementById('attendance-list');
+    if (students.length === 0) {
+      container.innerHTML = '<div class="info-box"><div class="icon">📋</div><p>No students registered. Add from Students Directory.</p></div>';
+      return;
+    }
+    container.innerHTML = `
+      <div class="table-card">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Course</th><th>Present Days</th><th>Absent Days</th><th>%</th></tr></thead>
+          <tbody>
+            ${students.map((s, i) => `
+              <tr>
+                <td>${i+1}</td>
+                <td>${escapeHtml(s.name)}</td>
+                <td><span class="badge badge-green">${escapeHtml(s.course)}</span></td>
+                <td>-</td><td>-</td><td>-</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  // ─── CGPA PAGE ────────────────────────────────────────────────
+  function updateCGPAPage() {
+    const container = document.getElementById('cgpa-list');
+    if (students.length === 0) {
+      container.innerHTML = '<div class="info-box"><div class="icon">📊</div><p>No students registered. Add from Students Directory.</p></div>';
+      return;
+    }
+    container.innerHTML = `
+      <div class="table-card">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Department</th><th>Semester</th><th>CGPA</th></tr></thead>
+          <tbody>
+            ${students.map((s, i) => `
+              <tr>
+                <td>${i+1}</td>
+                <td>${escapeHtml(s.name)}</td>
+                <td><span class="badge badge-blue">${escapeHtml(s.dept)}</span></td>
+                <td>-</td><td>-</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  // ─── NAVIGATION ───────────────────────────────────────────────
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ─── TOAST ────────────────────────────────────────────────────
+  function showToast(msg, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast' + (isError ? ' error' : '');
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ─── UTILS ────────────────────────────────────────────────────
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // ─── INIT ─────────────────────────────────────────────────────
+  renderTable();
+  updateAttendancePage();
+  updateCGPAPage();
+
+  // Allow pressing Enter to add student
+  ['input-name','input-dept','input-course','input-year'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') addStudent();
+    });
+  });
+</script>
+</body>
+</html>
